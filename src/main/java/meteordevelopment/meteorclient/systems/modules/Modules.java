@@ -1,6 +1,6 @@
 /*
- * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
- * Copyright (c) Meteor Development.
+- This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+- Copyright (c) Meteor Development.
  */
 
 package meteordevelopment.meteorclient.systems.modules;
@@ -144,9 +144,12 @@ public class Modules extends System<Modules> {
         return moduleInstances.values();
     }
 
-
     public int getCount() {
-        return moduleInstances.size();
+        int count = 0;
+        for (Module module : moduleInstances.values()) {
+            if (!module.hidden) count++;
+        }
+        return count;
     }
 
     public Collection<Module> getActive() {
@@ -157,6 +160,8 @@ public class Modules extends System<Modules> {
         Object2IntMap<Pair<Module, String>> modules = new Object2IntOpenHashMap<>();
 
         for (Module module : this.moduleInstances.values()) {
+            if (module.hidden) continue;
+
             String title = module.title;
             int score = Utils.searchLevenshteinDefault(title, text, false);
 
@@ -183,6 +188,8 @@ public class Modules extends System<Modules> {
         Map<Module, Integer> modules = new ValueComparableMap<>(Comparator.naturalOrder());
 
         for (Module module : this.moduleInstances.values()) {
+            if (module.hidden) continue;
+
             int lowest = Integer.MAX_VALUE;
             for (SettingGroup sg : module.settings) {
                 for (Setting<?> setting : sg) {
@@ -219,8 +226,8 @@ public class Modules extends System<Modules> {
     }
 
     /***
-     * @see meteordevelopment.meteorclient.commands.commands.BindCommand
-     * For ensuring we don't instantly bind the module to the enter key.
+- @see meteordevelopment.meteorclient.commands.commands.BindCommand
+- For ensuring we don't instantly bind the module to the enter key.
      */
     public void awaitKeyRelease() {
         this.awaitingKeyRelease = true;
@@ -284,6 +291,8 @@ public class Modules extends System<Modules> {
         boolean modifierBindMatched = false;
 
         for (Module module : moduleInstances.values()) {
+            if (module.hidden) continue;
+
             if (module.keybind.hasMods() && module.keybind.matches(isKey, value, modifiers)) {
                 modifierBindMatched = true;
                 break;
@@ -291,6 +300,7 @@ public class Modules extends System<Modules> {
         }
 
         for (Module module : moduleInstances.values()) {
+            if (module.hidden) continue;
             if (modifierBindMatched && !module.keybind.hasMods()) continue;
 
             if (module.keybind.matches(isKey, value, modifiers) && (isPress || (module.toggleOnBindRelease && module.isActive()))) {
@@ -368,7 +378,7 @@ public class Modules extends System<Modules> {
         for (Tag moduleTagI : modulesTag) {
             CompoundTag moduleTag = (CompoundTag) moduleTagI;
             Module module = get(moduleTag.getStringOr("name", ""));
-            if (module != null) module.fromTag(moduleTag);
+            if (module != null && !module.hidden) module.fromTag(moduleTag);
         }
 
         return this;
@@ -407,38 +417,38 @@ public class Modules extends System<Modules> {
 
     private void initCombat() {
         add(new AnchorAura());
-        // add(new AntiAnvil());
-        // add(new AntiBed());
-        // add(new ArrowDodge());
+        add(new AntiAnvil().hide());
+        add(new AntiBed().hide());
+        add(new ArrowDodge().hide());
         add(new AttributeSwap());
-        // add(new AutoAnvil());
+        add(new AutoAnvil().hide());
         add(new AutoArmor());
         add(new AutoCity());
         add(new AutoEXP());
-        // add(new AutoLog());
+        add(new AutoLog().hide());
         add(new AutoTotem());
-        // add(new AutoTrap());
+        add(new AutoTrap().hide());
         add(new AutoWeapon());
         add(new AutoWeb());
-        // add(new BedAura());
+        add(new BedAura().hide());
         add(new BowAimbot());
-        // add(new BowSpam());
-        // add(new Burrow());
+        add(new BowSpam().hide());
+        add(new Burrow().hide());
         add(new Criticals());
         add(new CrystalAura());
         add(new Hitboxes());
-        // add(new HoleFiller());
+        add(new HoleFiller().hide());
         add(new KillAura());
-        // add(new Offhand());
-        // add(new Quiver());
-        // add(new SelfAnvil());
-        // add(new SelfTrap());
-        // add(new SelfWeb());
+        add(new Offhand().hide());
+        add(new Quiver().hide());
+        add(new SelfAnvil().hide());
+        add(new SelfTrap().hide());
+        add(new SelfWeb().hide());
         add(new Surround());
     }
 
     private void initPlayer() {
-        // add(new AirPlace());
+        add(new AirPlace().hide());
         add(new AntiAFK());
         add(new AntiHunger());
         add(new AutoEat());
@@ -449,126 +459,126 @@ public class Modules extends System<Modules> {
         add(new AutoReplenish());
         add(new AutoRespawn());
         add(new AutoTool());
-        // add(new BreakDelay());
+        add(new BreakDelay().hide());
         add(new ChestSwap());
-        // add(new EXPThrower());
-        // add(new FakePlayer());
-        // add(new FastUse());
-        // add(new GhostHand());
-        // add(new InstantRebreak());
-        // add(new LiquidInteract());
-        // add(new MiddleClickExtra());
-        // add(new Multitask());
+        add(new EXPThrower().hide());
+        add(new FakePlayer().hide());
+        add(new FastUse().hide());
+        add(new GhostHand().hide());
+        add(new InstantRebreak().hide());
+        add(new LiquidInteract().hide());
+        add(new MiddleClickExtra().hide());
+        add(new Multitask().hide());
         add(new NameProtect());
-        // add(new NoInteract());
-        // add(new NoMiningTrace());
-        // add(new NoRotate());
-        // add(new NoStatusEffects());
+        add(new NoInteract().hide());
+        add(new NoMiningTrace().hide());
+        add(new NoRotate().hide());
+        add(new NoStatusEffects().hide());
         add(new Portals());
         add(new PotionSaver());
         add(new Reach());
-        // add(new Rotation());
-        // add(new SpeedMine());
+        add(new Rotation().hide());
+        add(new SpeedMine().hide());
     }
 
     private void initMovement() {
-        // add(new AirJump());
+        add(new AirJump().hide());
         add(new Anchor());
-        // add(new AntiVoid());
+        add(new AntiVoid().hide());
         add(new AutoJump());
         add(new AutoWalk());
-        // add(new AutoWasp());
-        // add(new Blink());
-        // add(new ClickTP());
-        // add(new ElytraBoost());
+        add(new AutoWasp().hide());
+        add(new Blink().hide());
+        add(new ClickTP().hide());
+        add(new ElytraBoost().hide());
         add(new ElytraFly());
-        // add(new EntityControl());
-        // add(new FastClimb());
+        add(new EntityControl().hide());
+        add(new FastClimb().hide());
         add(new Flight());
         add(new GUIMove());
-        // add(new HighJump());
+        add(new HighJump().hide());
         add(new Jesus());
-        // add(new LongJump());
+        add(new LongJump().hide());
         add(new NoFall());
         add(new NoSlow());
-        // add(new Parkour());
-        // add(new ReverseStep());
+        add(new Parkour().hide());
+        add(new ReverseStep().hide());
         add(new SafeWalk());
         add(new Scaffold());
-        // add(new Slippy());
+        add(new Slippy().hide());
         add(new Sneak());
         add(new Speed());
-        // add(new Spider());
+        add(new Spider().hide());
         add(new Sprint());
-        // add(new Step());
-        // add(new TridentBoost());
+        add(new Step().hide());
+        add(new TridentBoost().hide());
         add(new Velocity());
     }
 
     private void initRender() {
         add(new BetterTab());
-        // add(new BetterTooltips());
+        add(new BetterTooltips().hide());
         add(new BlockESP());
-        // add(new BlockSelection());
-        // add(new Blur());
+        add(new BlockSelection().hide());
+        add(new Blur().hide());
         add(new BossStack());
-        // add(new Breadcrumbs());
-        // add(new BreakIndicators());
-        // add(new CameraTweaks());
+        add(new Breadcrumbs().hide());
+        add(new BreakIndicators().hide());
+        add(new CameraTweaks().hide());
         add(new Chams());
         add(new CityESP());
-        // add(new EntityOwner());
+        add(new EntityOwner().hide());
         add(new ESP());
         add(new Freecam());
         add(new FreeLook());
         add(new Fullbright());
-        // add(new HandView());
+        add(new HandView().hide());
         add(new HoleESP());
-        // add(new ItemPhysics());
-        // add(new ItemHighlight());
-        // add(new LightOverlay());
+        add(new ItemPhysics().hide());
+        add(new ItemHighlight().hide());
+        add(new LightOverlay().hide());
         add(new LogoutSpots());
-        // add(new Marker());
+        add(new Marker().hide());
         add(new Nametags());
         add(new NoRender());
         add(new PopChams());
         add(new StorageESP());
         add(new TimeChanger());
         add(new Tracers());
-        // add(new Trail());
-        // add(new Trajectories());
-        // add(new TunnelESP());
-        // add(new VoidESP());
-        // add(new WallHack());
-        // add(new WaypointsModule());
-        // add(new WeatherChanger());
+        add(new Trail().hide());
+        add(new Trajectories().hide());
+        add(new TunnelESP().hide());
+        add(new VoidESP().hide());
+        add(new WallHack().hide());
+        add(new WaypointsModule().hide());
+        add(new WeatherChanger().hide());
         add(new Xray());
         add(new Zoom());
     }
 
     private void initWorld() {
-        // add(new Ambience());
-        // add(new AutoBreed());
-        // add(new AutoBrewer());
-        // add(new AutoMount());
-        // add(new AutoNametag());
-        // add(new AutoShearer());
+        add(new Ambience().hide());
+        add(new AutoBreed().hide());
+        add(new AutoBrewer().hide());
+        add(new AutoMount().hide());
+        add(new AutoNametag().hide());
+        add(new AutoShearer().hide());
         add(new AutoSign());
-        // add(new AutoSmelter());
-        // add(new BuildHeight());
-        // add(new Collisions());
+        add(new AutoSmelter().hide());
+        add(new BuildHeight().hide());
+        add(new Collisions().hide());
         add(new EChestFarmer());
         add(new EndermanLook());
-        // add(new Flamethrower());
-        // add(new HighwayBuilder());
-        // add(new LiquidFiller());
-        // add(new NoGhostBlocks());
+        add(new Flamethrower().hide());
+        add(new HighwayBuilder().hide());
+        add(new LiquidFiller().hide());
+        add(new NoGhostBlocks().hide());
         add(new Nuker());
-        // add(new PacketMine());
+        add(new PacketMine().hide());
         add(new StashFinder());
-        // add(new SpawnProofer());
+        add(new SpawnProofer().hide());
         add(new Timer());
-        // add(new VeinMiner());
+        add(new VeinMiner().hide());
 
         if (BaritoneUtils.IS_AVAILABLE) {
             add(new Excavator());
@@ -579,19 +589,19 @@ public class Modules extends System<Modules> {
     private void initMisc() {
         add(new AntiPacketKick());
         add(new AutoReconnect());
-        // add(new BetterBeacons());
+        add(new BetterBeacons().hide());
         add(new BetterChat());
         add(new BookBot());
         add(new DiscordPresence());
         add(new InventoryTweaks());
         add(new MessageAura());
-        // add(new Notebot());
+        add(new Notebot().hide());
         add(new Notifier());
         add(new PacketCanceller());
         add(new PacketLogger());
         add(new ServerSpoof());
-        // add(new SoundBlocker());
+        add(new SoundBlocker().hide());
         add(new Spam());
-        // add(new Swarm());
+        add(new Swarm().hide());
     }
 }
