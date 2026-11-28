@@ -1,6 +1,6 @@
 /*
- * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
- * Copyright (c) Meteor Development.
+- This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+- Copyright (c) Meteor Development.
  */
 
 package meteordevelopment.meteorclient.systems.modules;
@@ -44,6 +44,7 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     public boolean serialize = true;
     public boolean runInMainMenu = false;
     public boolean autoSubscribe = true;
+    public boolean hidden = false;
 
     public final Keybind keybind = Keybind.none();
     public boolean toggleOnBindRelease = false;
@@ -75,6 +76,11 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
 
     public Module(Category category, String name, String desc) {
         this(category, name, desc, new String[0]);
+    }
+
+    public Module hide() {
+        this.hidden = true;
+        return this;
     }
 
     public WWidget getWidget(GuiTheme theme) {
@@ -154,7 +160,7 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
 
     @Override
     public CompoundTag toTag() {
-        if (!serialize) return null;
+        if (!serialize || hidden) return null;
         CompoundTag tag = new CompoundTag();
 
         tag.putString("name", name);
@@ -170,6 +176,8 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
 
     @Override
     public Module fromTag(CompoundTag tag) {
+        if (hidden) return this;
+
         // General
         keybind.fromTag(tag.getCompoundOrEmpty("keybind"));
         toggleOnBindRelease = tag.getBooleanOr("toggleOnKeyRelease", false);
